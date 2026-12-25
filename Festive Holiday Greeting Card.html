@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Holiday Greeting Card</title>
+  <style>
+    :root {
+      --bg-1: #1a0b0e;
+      --bg-2: #4a1219;
+      --card-bg: rgba(255, 250, 240, 0.94);
+      --card-border: rgba(235, 195, 110, 0.55);
+      --ink: #241315;
+      --muted: #6e4f52;
+      --accent: #b91c2c;
+      --gold: #d4a038;
+      --btn-bg: #b91c2c;
+      --btn-ink: #fffaf0;
+      --tile-bg: rgba(185, 28, 44, 0.08);
+      --tile-border: rgba(212, 160, 56, 0.45);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-theme="winter"] {
+      --bg-1: #091829;
+      --bg-2: #163b5c;
+      --card-bg: rgba(242, 248, 255, 0.94);
+      --card-border: rgba(147, 210, 255, 0.55);
+      --ink: #0e2236;
+      --muted: #466685;
+      --accent: #0f62a8;
+      --gold: #7cc4fa;
+      --btn-bg: #0f62a8;
+      --btn-ink: #f4f9ff;
+      --tile-bg: rgba(15, 98, 168, 0.08);
+      --tile-border: rgba(124, 196, 250, 0.5);
+    }
+
+    body[data-theme="emerald"] {
+      --bg-1: #071d16;
+      --bg-2: #114533;
+      --card-bg: rgba(244, 252, 248, 0.94);
+      --card-border: rgba(120, 215, 175, 0.55);
+      --ink: #0d261d;
+      --muted: #436b5c;
+      --accent: #0f7653;
+      --gold: #dfb24d;
+      --btn-bg: #0f7653;
+      --btn-ink: #f4fcf8;
+      --tile-bg: rgba(15, 118, 83, 0.08);
+      --tile-border: rgba(223, 178, 77, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 15%, var(--bg-2), var(--bg-1) 75%);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 24px;
+      padding: clamp(28px, 6vw, 56px) clamp(22px, 5vw, 48px);
+      box-shadow: var(--shadow);
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .ornament {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      width: 28px;
+      height: 1.5px;
+      background: var(--gold);
+      opacity: 0.8;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 5.5vw, 3.2rem);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .sub {
+      margin: 16px auto 0;
+      max-width: 44ch;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 2.5vw, 1.12rem);
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .countdown-wrap {
+      margin: 26px auto 0;
+      max-width: 440px;
+    }
+
+    .countdown-wrap[hidden] {
+      display: none;
+    }
+
+    .countdown-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 2vw, 12px);
+    }
+
+    .time-box {
+      background: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      border-radius: 14px;
+      padding: clamp(10px, 2.5vw, 14px) 6px;
+    }
+
+    .time-val {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.35rem, 4.5vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-unit {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 380px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .signature {
+      margin-top: 26px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2.8vw, 1.3rem);
+      color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button, .chip {
+      appearance: none;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: transparent;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+    }
+
+    .editor {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: none;
+      gap: 14px;
+    }
+
+    .editor.open {
+      display: grid;
+    }
+
+    .editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .editor-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: #1c1917;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .themes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip[aria-pressed="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      font-weight: 700;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .share-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .share-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body data-theme="classic">
+  <!-- Falling snow background canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="shell">
+    <!-- Main Holiday Card -->
+    <section class="card" aria-live="polite">
+      <div class="ornament">Season's Greetings</div>
+      <h1 id="display-message">Merry Christmas and a Prosperous New Year!</h1>
+      <p class="sub" id="display-sub">Wishing you warmth, peace, good health, and joy in the year ahead.</p>
+
+      <!-- Live Countdown to New Year's Day -->
+      <div class="countdown-wrap" id="countdown-wrap" aria-label="Countdown to New Year's Day">
+        <div class="countdown-label" id="countdown-label">Countdown to 2027</div>
+        <div class="countdown-grid">
+          <div class="time-box">
+            <span class="time-val" id="cd-days">00</span>
+            <span class="time-unit">Days</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-hours">00</span>
+            <span class="time-unit">Hours</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-mins">00</span>
+            <span class="time-unit">Mins</span>
+          </div>
+          <div class="time-box">
+            <span class="time-val" id="cd-secs">00</span>
+            <span class="time-unit">Secs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="signature" id="display-signature">With warmest wishes</div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="share-btn">Copy Shareable Link</button>
+        <button type="button" class="btn-secondary" id="download-png-btn">Download PNG</button>
+        <button type="button" class="btn-secondary" id="native-share-btn" hidden>Share…</button>
+        <button type="button" class="btn-secondary" id="edit-toggle-btn">Edit &amp; Customize</button>
+      </div>
+    </section>
+
+    <!-- Collapsible Edit & Customize Drawer -->
+    <section class="editor" id="editor-panel" aria-label="Customize greeting card">
+      <div class="editor-head">
+        <h2>Edit Greeting</h2>
+        <button type="button" class="btn-secondary" id="reset-btn">Reset Default</button>
+      </div>
+
+      <div class="field">
+        <label for="input-message">Main Message</label>
+        <textarea id="input-message" maxlength="220"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="input-sub">Subtitle (optional)</label>
+        <input id="input-sub" type="text" maxlength="180" />
+      </div>
+
+      <div class="field">
+        <label for="input-signature">Signature / From</label>
+        <input id="input-signature" type="text" maxlength="90" />
+      </div>
+
+      <div class="row">
+        <div class="themes" role="group" aria-label="Color theme">
+          <button type="button" class="chip" data-theme-choice="classic" aria-pressed="true">Red &amp; Gold</button>
+          <button type="button" class="chip" data-theme-choice="winter" aria-pressed="false">Winter Blue</button>
+          <button type="button" class="chip" data-theme-choice="emerald" aria-pressed="false">Emerald</button>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input type="checkbox" id="snow-toggle" checked />
+            Falling snow
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="countdown-toggle" checked />
+            New Year countdown
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="share-url">Shareable Link (updates automatically)</label>
+        <div class="share-box">
+          <input id="share-url" type="text" readonly />
+          <button type="button" class="btn-primary" id="copy-url-btn">Copy</button>
+        </div>
+      </div>
+
+      <div class="status" id="status-msg"></div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULTS = {
+      msg: "Merry Christmas and a Prosperous New Year!",
+      sub: "Wishing you warmth, peace, good health, and joy in the year ahead.",
+      sig: "With warmest wishes",
+      theme: "classic",
+      snow: true,
+      countdown: true
+    };
+
+    const VALID_THEMES = new Set(["classic", "winter", "emerald"]);
+
+    const THEME_PALETTES = {
+      classic: {
+        bg1: "#1a0b0e",
+        bg2: "#4a1219",
+        cardBg: "#fffaf0",
+        cardBorder: "#d4a038",
+        ink: "#241315",
+        muted: "#6e4f52",
+        accent: "#b91c2c",
+        gold: "#d4a038",
+        tileBg: "rgba(185, 28, 44, 0.08)"
+      },
+      winter: {
+        bg1: "#091829",
+        bg2: "#163b5c",
+        cardBg: "#f2f8ff",
+        cardBorder: "#7cc4fa",
+        ink: "#0e2236",
+        muted: "#466685",
+        accent: "#0f62a8",
+        gold: "#7cc4fa",
+        tileBg: "rgba(15, 98, 168, 0.08)"
+      },
+      emerald: {
+        bg1: "#071d16",
+        bg2: "#114533",
+        cardBg: "#f4fcf8",
+        cardBorder: "#dfb24d",
+        ink: "#0d261d",
+        muted: "#436b5c",
+        accent: "#0f7653",
+        gold: "#dfb24d",
+        tileBg: "rgba(15, 118, 83, 0.08)"
+      }
+    };
+
+    const els = {
+      displayMsg: document.getElementById("display-message"),
+      displaySub: document.getElementById("display-sub"),
+      displaySig: document.getElementById("display-signature"),
+      countdownWrap: document.getElementById("countdown-wrap"),
+      countdownLabel: document.getElementById("countdown-label"),
+      cdDays: document.getElementById("cd-days"),
+      cdHours: document.getElementById("cd-hours"),
+      cdMins: document.getElementById("cd-mins"),
+      cdSecs: document.getElementById("cd-secs"),
+      editor: document.getElementById("editor-panel"),
+      editToggle: document.getElementById("edit-toggle-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      inputMsg: document.getElementById("input-message"),
+      inputSub: document.getElementById("input-sub"),
+      inputSig: document.getElementById("input-signature"),
+      snowToggle: document.getElementById("snow-toggle"),
+      countdownToggle: document.getElementById("countdown-toggle"),
+      shareUrl: document.getElementById("share-url"),
+      shareBtn: document.getElementById("share-btn"),
+      downloadPngBtn: document.getElementById("download-png-btn"),
+      nativeShareBtn: document.getElementById("native-share-btn"),
+      copyUrlBtn: document.getElementById("copy-url-btn"),
+      statusMsg: document.getElementById("status-msg"),
+      chips: Array.from(document.querySelectorAll("[data-theme-choice]"))
+    };
+
+    function encodeState(state) {
+      const json = JSON.stringify(state);
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeState(hashStr) {
+      try {
+        const match = hashStr.match(/(?:^#|&)d=([A-Za-z0-9\-_]+)/);
+        if (!match) return { ...DEFAULTS };
+        let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        return {
+          msg: typeof parsed.msg === "string" && parsed.msg.trim() ? parsed.msg.slice(0, 220) : DEFAULTS.msg,
+          sub: typeof parsed.sub === "string" ? parsed.sub.slice(0, 180) : DEFAULTS.sub,
+          sig: typeof parsed.sig === "string" ? parsed.sig.slice(0, 90) : DEFAULTS.sig,
+          theme: VALID_THEMES.has(parsed.theme) ? parsed.theme : DEFAULTS.theme,
+          snow: typeof parsed.snow === "boolean" ? parsed.snow : DEFAULTS.snow,
+          countdown: typeof parsed.countdown === "boolean" ? parsed.countdown : DEFAULTS.countdown
+        };
+      } catch {
+        return { ...DEFAULTS };
+      }
+    }
+
+    let state = decodeState(window.location.hash);
+
+    function buildShareUrl() {
+      const encoded = encodeState(state);
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#d=${encoded}`;
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const targetYear = now.getFullYear() + 1;
+      const target = new Date(targetYear, 0, 1, 0, 0, 0);
+      const diff = Math.max(0, target.getTime() - now.getTime());
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      els.countdownLabel.textContent = `Countdown to ${targetYear}`;
+      els.cdDays.textContent = String(days).padStart(2, "0");
+      els.cdHours.textContent = String(hours).padStart(2, "0");
+      els.cdMins.textContent = String(mins).padStart(2, "0");
+      els.cdSecs.textContent = String(secs).padStart(2, "0");
+    }
+
+    function render() {
+      els.displayMsg.textContent = state.msg;
+      els.displaySub.textContent = state.sub;
+      els.displaySub.style.display = state.sub.trim() ? "" : "none";
+      els.displaySig.textContent = state.sig;
+      els.displaySig.style.display = state.sig.trim() ? "" : "none";
+      els.countdownWrap.hidden = !state.countdown;
+
+      document.body.dataset.theme = state.theme;
+      document.title = state.msg.slice(0, 70);
+
+      if (document.activeElement !== els.inputMsg) els.inputMsg.value = state.msg;
+      if (document.activeElement !== els.inputSub) els.inputSub.value = state.sub;
+      if (document.activeElement !== els.inputSig) els.inputSig.value = state.sig;
+      els.snowToggle.checked = state.snow;
+      els.countdownToggle.checked = state.countdown;
+
+      els.chips.forEach((chip) => {
+        chip.setAttribute("aria-pressed", String(chip.dataset.themeChoice === state.theme));
+      });
+
+      const url = buildShareUrl();
+      els.shareUrl.value = url;
+      history.replaceState(null, "", `#d=${encodeState(state)}`);
+      updateCountdown();
+    }
+
+    function setStatus(text) {
+      els.statusMsg.textContent = text;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => {
+        els.statusMsg.textContent = "";
+      }, 2800);
+    }
+
+    async function copyLink() {
+      const url = buildShareUrl();
+      try {
+        els.shareUrl.select();
+        els.shareUrl.setSelectionRange(0, url.length);
+        const ok = document.execCommand("copy");
+        if (ok) {
+          setStatus("Shareable link copied to clipboard.");
+          return;
+        }
+      } catch {
+        // fallback to Clipboard API
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          setStatus("Shareable link copied to clipboard.");
+        } catch {
+          setStatus("Link selected—press Copy if needed.");
+        }
+      } else {
+        setStatus("Link selected—press Copy if needed.");
+      }
+    }
+
+    function drawRoundedRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function wrapText(c, text, maxWidth, maxLines) {
+      const words = text.trim().split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (c.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+          if (lines.length === maxLines) break;
+        } else {
+          line = word;
+        }
+      }
+      if (line && lines.length < maxLines) lines.push(line);
+      return lines;
+    }
+
+    function downloadCardPng() {
+      const W = 1200;
+      const H = 750;
+      const off = document.createElement("canvas");
+      off.width = W;
+      off.height = H;
+      const c = off.getContext("2d");
+      const p = THEME_PALETTES[state.theme] || THEME_PALETTES.classic;
+
+      // Background radial gradient
+      const bgGrad = c.createRadialGradient(W / 2, H * 0.2, 60, W / 2, H / 2, W * 0.75);
+      bgGrad.addColorStop(0, p.bg2);
+      bgGrad.addColorStop(1, p.bg1);
+      c.fillStyle = bgGrad;
+      c.fillRect(0, 0, W, H);
+
+      // Subtle decorative snow dots if enabled
+      if (state.snow) {
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 197 + 43) % W;
+          const sy = (i * 113 + 29) % H;
+          const sr = 1.5 + (i % 4) * 1.1;
+          c.beginPath();
+          c.arc(sx, sy, sr, 0, Math.PI * 2);
+          c.fillStyle = "rgba(255, 255, 255, 0.35)";
+          c.fill();
+        }
+      }
+
+      // Card container
+      const cardX = 90;
+      const cardY = 85;
+      const cardW = W - 180;
+      const cardH = H - 170;
+
+      c.save();
+      c.shadowColor = "rgba(0, 0, 0, 0.38)";
+      c.shadowBlur = 45;
+      c.shadowOffsetY = 18;
+      drawRoundedRect(c, cardX, cardY, cardW, cardH, 32);
+      c.fillStyle = p.cardBg;
+      c.fill();
+      c.restore();
+
+      drawRoundedRect(c, cardX, cardY, cardW, cardH, 32);
+      c.lineWidth = 3;
+      c.strokeStyle = p.cardBorder;
+      c.stroke();
+
+      // Ornament header
+      const cx = W / 2;
+      c.fillStyle = p.accent;
+      c.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("SEASON'S GREETINGS", cx, cardY + 78);
+
+      c.strokeStyle = p.gold;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(cx - 175, cardY + 78);
+      c.lineTo(cx - 130, cardY + 78);
+      c.moveTo(cx + 130, cardY + 78);
+      c.lineTo(cx + 175, cardY + 78);
+      c.stroke();
+
+      // Main message
+      c.fillStyle = p.ink;
+      c.font = '700 54px Georgia, "Times New Roman", serif';
+      const msgLines = wrapText(c, state.msg, cardW - 140, 3);
+      let y = cardY + (state.countdown ? 165 : 210);
+      for (const ln of msgLines) {
+        c.fillText(ln, cx, y);
+        y += 66;
+      }
+
+      // Subtitle
+      if (state.sub.trim()) {
+        c.fillStyle = p.muted;
+        c.font = '400 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const subLines = wrapText(c, state.sub, cardW - 180, 2);
+        y += 14;
+        for (const ln of subLines) {
+          c.fillText(ln, cx, y);
+          y += 34;
+        }
+      }
+
+      // Optional countdown snapshot
+      if (state.countdown) {
+        const boxW = 112;
+        const boxH = 78;
+        const gap = 18;
+        const totalW = boxW * 4 + gap * 3;
+        const startX = cx - totalW / 2;
+        const boxY = Math.max(y + 24, cardY + cardH - 185);
+        const items = [
+          [els.cdDays.textContent, "DAYS"],
+          [els.cdHours.textContent, "HOURS"],
+          [els.cdMins.textContent, "MINS"],
+          [els.cdSecs.textContent, "SECS"]
+        ];
+
+        items.forEach(([val, unit], idx) => {
+          const bx = startX + idx * (boxW + gap);
+          drawRoundedRect(c, bx, boxY, boxW, boxH, 16);
+          c.fillStyle = p.tileBg;
+          c.fill();
+          c.lineWidth = 1.5;
+          c.strokeStyle = p.cardBorder;
+          c.stroke();
+
+          c.fillStyle = p.accent;
+          c.font = '700 32px Georgia, "Times New Roman", serif';
+          c.fillText(val, bx + boxW / 2, boxY + 30);
+
+          c.fillStyle = p.muted;
+          c.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          c.fillText(unit, bx + boxW / 2, boxY + 58);
+        });
+      }
+
+      // Signature
+      if (state.sig.trim()) {
+        c.fillStyle = p.accent;
+        c.font = 'italic 28px Georgia, "Times New Roman", serif';
+        c.fillText(state.sig, cx, cardY + cardH - 60);
+      }
+
+      const link = document.createElement("a");
+      link.download = "holiday-greeting-card.png";
+      link.href = off.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setStatus("PNG card downloaded.");
+    }
+
+    els.inputMsg.addEventListener("input", (e) => {
+      state.msg = e.target.value.trim() ? e.target.value : DEFAULTS.msg;
+      render();
+    });
+
+    els.inputSub.addEventListener("input", (e) => {
+      state.sub = e.target.value;
+      render();
+    });
+
+    els.inputSig.addEventListener("input", (e) => {
+      state.sig = e.target.value;
+      render();
+    });
+
+    els.chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.theme = chip.dataset.themeChoice;
+        render();
+      });
+    });
+
+    els.snowToggle.addEventListener("change", (e) => {
+      state.snow = e.target.checked;
+      render();
+    });
+
+    els.countdownToggle.addEventListener("change", (e) => {
+      state.countdown = e.target.checked;
+      render();
+    });
+
+    els.editToggle.addEventListener("click", () => {
+      const isOpen = els.editor.classList.toggle("open");
+      els.editToggle.textContent = isOpen ? "Done Editing" : "Edit & Customize";
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      state = { ...DEFAULTS };
+      els.inputMsg.value = state.msg;
+      els.inputSub.value = state.sub;
+      els.inputSig.value = state.sig;
+      render();
+      setStatus("Reset to default greeting.");
+    });
+
+    els.shareBtn.addEventListener("click", copyLink);
+    els.downloadPngBtn.addEventListener("click", downloadCardPng);
+    els.copyUrlBtn.addEventListener("click", copyLink);
+
+    if (navigator.share) {
+      els.nativeShareBtn.hidden = false;
+      els.nativeShareBtn.addEventListener("click", async () => {
+        try {
+          await navigator.share({
+            title: state.msg,
+            text: `${state.msg} — ${state.sig}`,
+            url: buildShareUrl()
+          });
+        } catch {
+          // User cancelled share sheet
+        }
+      });
+    }
+
+    window.addEventListener("hashchange", () => {
+      state = decodeState(window.location.hash);
+      render();
+    });
+
+    // Snowfall canvas
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let flakes = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(110, Math.max(30, Math.floor(window.innerWidth / 14)));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.4 + Math.random() * 2.8,
+        vy: 0.6 + Math.random() * 1.4,
+        vx: -0.4 + Math.random() * 0.8,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+
+    function tickSnow() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (state.snow && !reducedMotion) {
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.012) * 0.35;
+          if (f.y > window.innerHeight + 10) {
+            f.y = -10;
+            f.x = Math.random() * window.innerWidth;
+          }
+          if (f.x < -10) f.x = window.innerWidth + 10;
+          if (f.x > window.innerWidth + 10) f.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tickSnow);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    window.onload = function () {
+      resizeCanvas();
+      render();
+      setInterval(updateCountdown, 1000);
+      tickSnow();
+    };
+  </script>
+</body>
+</html>
